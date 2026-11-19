@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/TenantForge.Identity.Api/TenantForge.Identity.Api.csproj" />
     <Project Path="src/TenantForge.Migrator/TenantForge.Migrator.csproj" />
   </Folder>
 </Solution>
