@@ -1,0 +1,16 @@
+@TenantForge.Tenant.Api_HostAddress = http://localhost:5127
+
+GET {{TenantForge.Tenant.Api_HostAddress}}/health
+Accept: application/json
+
+###
+
+POST {{TenantForge.Tenant.Api_HostAddress}}/tenants
+Content-Type: application/json
+
+{
+  "slug": "http-file-test",
+  "name": "Http File Test"
+}
+
+###
