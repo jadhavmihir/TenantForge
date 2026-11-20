@@ -1,15 +1,21 @@
 using TenantForge.Common.Data;
 using TenantForge.Common.Interface;
+using TenantForge.Tenant.Api.Exceptions;
 using TenantForge.Tenant.Api.Interface;
 using TenantForge.Tenant.Api.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddControllers();
 builder.Services.AddSingleton<IDbConnectionFactory, SqlConnectionFactory>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapControllers();

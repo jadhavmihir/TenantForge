@@ -3,6 +3,8 @@ using Dapper;
 using TenantForge.Common.Interface;
 using TenantForge.Tenant.Api.Data;
 using TenantForge.Tenant.Api.Interface;
+using TenantForge.Tenant.Api.Exceptions;
+using Microsoft.Data.SqlClient;
 
 namespace TenantForge.Tenant.Api.Repository;
 
@@ -21,9 +23,21 @@ public sealed class TenantRepository : ITenantRepository
     {
         await using var connection = _connectionFactory.Create();
 
-        return await connection.QuerySingleAsync<TenantRow>(
+        try
+        {
+            return await connection.QuerySingleAsync<TenantRow>(
             SpTenantCreate,
             new { Slug = slug, Name = name },
             commandType: CommandType.StoredProcedure);
+        }
+        catch (SqlException ex) when (ex.Number is 2627 or 2601)
+        {
+            throw new DuplicateSlugException(slug, ex);
+        }
+        catch (SqlException ex) when (ex.Number == 50001)
+        {
+            throw new NoPoolCapacityException(ex);
+        }
+        
     }
 }
