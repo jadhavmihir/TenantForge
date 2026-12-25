@@ -12,7 +12,7 @@ public class TenantsController : ControllerBase
 
     public TenantsController(ITenantRepository tenantRepository)
     {
-        _tenantRepository = tenantRepository;
+        this._tenantRepository = tenantRepository;
     }
 
     [HttpPost]
@@ -23,5 +23,20 @@ public class TenantsController : ControllerBase
         var response = new TenantResponseDTO(tenant.PublicId, tenant.Slug, tenant.Name);
 
         return Created($"/tenants/{response.PublicId}", response);
+    }
+
+    [HttpGet("{publicId:guid}")]
+    public async Task<ActionResult<TenantResponseDTO>> GetByPublicId(Guid publicId)
+    {
+        var tenant = await _tenantRepository.GetByPublicIdAsync(publicId);
+
+        if(tenant is null)
+        {
+            return NotFound();
+        }
+
+        var response = new TenantResponseDTO(tenant.PublicId, tenant.Slug, tenant.Name);
+
+        return Ok(response);
     }
 }

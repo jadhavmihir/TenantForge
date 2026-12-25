@@ -11,6 +11,7 @@ namespace TenantForge.Tenant.Api.Repository;
 public sealed class TenantRepository : ITenantRepository
 {
     private const string SpTenantCreate = "iam.Tenant_Create";
+    private const string SpTenantGetByPublicId = "iam.Tenant_GetByPublicId";
 
     private readonly IDbConnectionFactory _connectionFactory;
 
@@ -39,5 +40,15 @@ public sealed class TenantRepository : ITenantRepository
             throw new NoPoolCapacityException(ex);
         }
         
+    }
+
+    public async Task<TenantRow?> GetByPublicIdAsync(Guid publicId)
+    {
+        await using var connection = _connectionFactory.Create();
+
+        return await connection.QuerySingleOrDefaultAsync<TenantRow>(
+            SpTenantGetByPublicId,
+            new { PublicId = publicId },
+            commandType: CommandType.StoredProcedure);
     }
 }

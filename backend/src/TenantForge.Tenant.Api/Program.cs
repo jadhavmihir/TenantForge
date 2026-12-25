@@ -1,23 +1,39 @@
 using TenantForge.Common.Data;
 using TenantForge.Common.Interface;
 using TenantForge.Tenant.Api.Exceptions;
+using TenantForge.Tenant.Api.Health;
 using TenantForge.Tenant.Api.Interface;
 using TenantForge.Tenant.Api.Repository;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using TenantForge.Tenant.Api.Health;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddControllers();
 builder.Services.AddSingleton<IDbConnectionFactory, SqlConnectionFactory>();
 builder.Services.AddScoped<ITenantRepository, TenantRepository>();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database", tags: new[] {"ready"});
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+//app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+//app.MapHealthChecks("/health");
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+
 app.MapControllers();
 
 app.Run();
